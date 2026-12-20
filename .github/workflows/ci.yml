@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17, cache: maven}
+      - name: Backend tests
+        run: mvn -B -f backend/pom.xml test
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Frontend typecheck and build
+        run: cd frontend && npm install --no-audit --no-fund && npm run build
+      - name: Docker build
+        run: docker build -t ai-github-pr-intelligence-platform .
