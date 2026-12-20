@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: printel
+      POSTGRES_USER: printel
+      POSTGRES_PASSWORD: printel
+    ports: ["5432:5432"]
+    volumes: [printel-data:/var/lib/postgresql/data]
+  app:
+    build: .
+    ports: ["8080:3000"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/printel
+      SPRING_DATASOURCE_USERNAME: printel
+      SPRING_DATASOURCE_PASSWORD: printel
+      SPRING_DATASOURCE_DRIVER: org.postgresql.Driver
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    depends_on: [db]
+volumes:
+  printel-data:
